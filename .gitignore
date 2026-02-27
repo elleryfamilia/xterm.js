@@ -1,7 +1,7 @@
 node_modules/
 *.swp
 .lock-wscript
-lib/
+# lib/ un-ignored on brosh-scroll-fix branch to ship built artifacts
 out/
 out-test/
 .nyc_output/

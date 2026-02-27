@@ -1,4 +1,2 @@
-lib-headless/
-typings/
+# lib-headless/, typings/, package.json un-ignored on brosh-scroll-fix branch
 logo-full.png
-./package.json
