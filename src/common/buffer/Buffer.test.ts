@@ -760,11 +760,11 @@ describe('Buffer', () => {
               });
             });
             describe('&& ydisp !== ybase', () => {
-              it('should keep ydisp at the same value', () => {
+              it('should preserve ydisp distance from bottom', () => {
                 buffer.ydisp = 5;
                 buffer.resize(4, 10);
                 assert.equal(buffer.y, 9);
-                assert.equal(buffer.ydisp, 5);
+                assert.equal(buffer.ydisp, 2);
                 assert.equal(buffer.ybase, 7);
                 assert.equal(buffer.lines.length, 17);
                 for (let i = 0; i < 10; i++) {
@@ -820,11 +820,12 @@ describe('Buffer', () => {
               });
             });
             describe('&& ydisp !== ybase', () => {
-              it('should trim lines and not change ydisp', () => {
+              it('should trim lines and preserve ydisp distance from bottom', () => {
                 buffer.ydisp = 5;
                 buffer.resize(4, 10);
                 assert.equal(buffer.y, 9);
-                assert.equal(buffer.ydisp, 5);
+                // ydisp preserves offset from bottom: was 10-5=5 from bottom, now 7-5=2
+                assert.equal(buffer.ydisp, 2);
                 assert.equal(buffer.ybase, 7);
                 assert.equal(buffer.lines.length, 17);
                 for (let i = 0; i < 10; i++) {
@@ -956,10 +957,11 @@ describe('Buffer', () => {
               });
             });
             describe('&& ydisp !== ybase', () => {
-              it('should keep ydisp at the same value', () => {
+              it('should preserve ydisp distance from bottom', () => {
                 buffer.ydisp = 5;
                 buffer.resize(2, 10);
-                assert.equal(buffer.ydisp, 5);
+                // ydisp preserves offset from bottom: was 10-5=5 from bottom, now 13-5=8
+                assert.equal(buffer.ydisp, 8);
                 assert.equal(buffer.ybase, 13);
                 assert.equal(buffer.lines.length, 23);
                 for (let i = 0; i < 10; i++) {

@@ -129,13 +129,17 @@ export class Viewport extends Disposable implements IViewport {
       }
     }
 
-    // Sync scrollTop
-    const scrollTop = this._bufferService.buffer.ydisp * this._currentRowHeight;
-    if (this._viewportElement.scrollTop !== scrollTop) {
-      // Ignore the next scroll event which will be triggered by setting the scrollTop as we do not
-      // want this event to scroll the terminal
-      this._ignoreNextScrollEvent = true;
-      this._viewportElement.scrollTop = scrollTop;
+    // Sync scrollTop — skip if row height is unknown (element not yet visible
+    // or before first layout) to avoid computing ydisp * 0 = 0 which would
+    // reset the viewport to the top.
+    if (this._currentRowHeight > 0) {
+      const scrollTop = this._bufferService.buffer.ydisp * this._currentRowHeight;
+      if (this._viewportElement.scrollTop !== scrollTop) {
+        // Ignore the next scroll event which will be triggered by setting the scrollTop as we do not
+        // want this event to scroll the terminal
+        this._ignoreNextScrollEvent = true;
+        this._viewportElement.scrollTop = scrollTop;
+      }
     }
 
     this._refreshAnimationFrame = null;

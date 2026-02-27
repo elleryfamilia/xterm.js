@@ -321,6 +321,9 @@ export class Buffer implements IBuffer {
 
   private _reflowLargerAdjustViewport(newCols: number, newRows: number, countRemoved: number): void {
     const nullCell = this.getNullCell(DEFAULT_ATTR_DATA);
+    // Preserve the user's scroll distance from the bottom so the viewport
+    // doesn't jump to the top when lines are removed during reflow.
+    const scrollbackOffset = this.ybase - this.ydisp;
     // Adjust viewport based on number of items removed
     let viewportAdjustments = countRemoved;
     while (viewportAdjustments-- > 0) {
@@ -333,12 +336,11 @@ export class Buffer implements IBuffer {
           this.lines.push(new BufferLine(newCols, nullCell));
         }
       } else {
-        if (this.ydisp === this.ybase) {
-          this.ydisp--;
-        }
         this.ybase--;
       }
     }
+    // Restore viewport: maintain distance from bottom, clamped to [0, ybase]
+    this.ydisp = Math.max(0, this.ybase - scrollbackOffset);
     this.savedY = Math.max(this.savedY - countRemoved, 0);
   }
 
@@ -435,26 +437,28 @@ export class Buffer implements IBuffer {
         }
       }
 
-      // Adjust viewport as needed
+      // Adjust viewport as needed, preserving the user's scroll distance
+      // from the bottom to prevent the viewport from jumping.
       let viewportAdjustments = linesToAdd - trimmedLines;
-      while (viewportAdjustments-- > 0) {
-        if (this.ybase === 0) {
-          if (this.y < newRows - 1) {
-            this.y++;
-            this.lines.pop();
-          } else {
-            this.ybase++;
-            this.ydisp++;
-          }
-        } else {
-          // Ensure ybase does not exceed its maximum value
-          if (this.ybase < Math.min(this.lines.maxLength, this.lines.length + countToInsert) - newRows) {
-            if (this.ybase === this.ydisp) {
-              this.ydisp++;
+      if (viewportAdjustments > 0) {
+        const scrollbackOffset = this.ybase - this.ydisp;
+        while (viewportAdjustments-- > 0) {
+          if (this.ybase === 0) {
+            if (this.y < newRows - 1) {
+              this.y++;
+              this.lines.pop();
+            } else {
+              this.ybase++;
             }
-            this.ybase++;
+          } else {
+            // Ensure ybase does not exceed its maximum value
+            if (this.ybase < Math.min(this.lines.maxLength, this.lines.length + countToInsert) - newRows) {
+              this.ybase++;
+            }
           }
         }
+        // Restore viewport: maintain distance from bottom, clamped to [0, ybase]
+        this.ydisp = Math.max(0, this.ybase - scrollbackOffset);
       }
       this.savedY = Math.min(this.savedY + linesToAdd, this.ybase + newRows - 1);
     }
